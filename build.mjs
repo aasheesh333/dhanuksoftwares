@@ -364,6 +364,7 @@ function generateSitemap(apps, baseUrl, posts = []) {
     { loc: `${baseUrl}/privacy/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/terms/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/cookies/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
+    { loc: `${baseUrl}/refund-policy/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/hire-us/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
     { loc: `${baseUrl}/portfolio/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
     { loc: `${baseUrl}/get-a-quote/`, priority: '0.8', changefreq: 'monthly', lastmod: TODAY }
@@ -503,7 +504,7 @@ async function main() {
   }
 
   // SEO: Privacy / Terms / Cookies policy pages + Hire Us services page + Portfolio & Get a Quote (each becomes /<page>/index.html)
-  for (const page of ['privacy', 'terms', 'cookies', 'hire-us', 'portfolio', 'get-a-quote']) {
+  for (const page of ['privacy', 'terms', 'cookies', 'refund-policy', 'hire-us', 'portfolio', 'get-a-quote']) {
     const src = path.join(ROOT, `${page}.html`);
     if (fs.existsSync(src)) {
       const pageDir = path.join(DIST, page);
@@ -710,6 +711,9 @@ function generateHeaders() {
   Cache-Control: public, max-age=86400, must-revalidate
 
 /cookies/
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/refund-policy/
   Cache-Control: public, max-age=86400, must-revalidate
 
 /nvidia-nim-speed-test/
