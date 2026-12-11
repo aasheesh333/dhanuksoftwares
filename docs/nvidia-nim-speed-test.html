@@ -35,8 +35,11 @@
     a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
     img{max-width:100%;height:auto;}
     nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:1rem 5%;background:rgba(255,244,224,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
-    .nav-logo{font-family:'Inter',sans-serif;font-weight:800;font-size:1.2rem;color:var(--text);text-decoration:none;}
-    .nav-logo span{color:var(--accent2);}
+    .nav-logo{display:inline-flex;align-items:center;gap:0.6rem;text-decoration:none;color:var(--text);}
+    .dhanuk-logo-mark{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:block;}
+    .brand-words{display:flex;flex-direction:column;line-height:1;gap:0.14rem;}
+    .brand-name{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:-0.03em;color:#2B1B4D;}
+    .brand-sub{font-family:'Poppins',sans-serif;font-weight:700;font-size:0.58rem;letter-spacing:0.28em;color:#C63622;text-transform:uppercase;}
     .nav-toggle{display:none;background:transparent;border:1px solid var(--border);border-radius:8px;padding:0.5rem;cursor:pointer;flex-direction:column;gap:4px;width:38px;height:38px;align-items:center;justify-content:center;}
     .nav-toggle-bar{display:block;width:18px;height:2px;background:var(--text);border-radius:1px;transition:transform 0.2s,opacity 0.2s;}
     .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1){transform:translateY(6px) rotate(45deg);}
@@ -93,7 +96,7 @@
     .model-count{color:var(--muted);font-size:0.85rem;margin-left:auto;}
     .search-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.5rem 1rem;color:var(--text);font-size:0.9rem;width:100%;margin-bottom:1rem;}
     .search-box:focus{outline:none;border-color:var(--accent);}
-    .models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin-top:1rem;}
+    .models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:1rem;margin-top:1rem;}
     .model-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;transition:border-color 0.2s,box-shadow 0.2s;scroll-margin-top:84px;}
     .model-card:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(43,27,77,0.1);}
     .model-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;gap:0.5rem;}
@@ -109,7 +112,7 @@
     .result-value.error{color:var(--danger);}
     .spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;}
     @keyframes spin{to{transform:rotate(360deg);}}
-    .features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1.5rem;}
+    .features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:1rem;margin-top:1.5rem;}
     .feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;transition:border-color 0.2s;}
     .feature-card:hover{border-color:var(--accent);}
     .feature-icon{font-size:2rem;margin-bottom:0.75rem;}
@@ -135,9 +138,10 @@
     .steps li{counter-increment:step;position:relative;padding-left:3.5rem;margin-bottom:1.5rem;color:var(--muted);}
     .steps li::before{content:counter(step);position:absolute;left:0;top:0;width:2.2rem;height:2.2rem;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;font-size:1rem;}
     .steps li strong{color:var(--text);}
-    footer{text-align:center;padding:2rem 5%;border-top:1px solid var(--border);color:var(--muted);font-size:0.85rem;}
-    footer a{color:var(--accent);text-decoration:none;}
+    footer{text-align:center;padding:2.5rem 5%;background:#1B0F35;border-top:4px solid #FF6B57;color:#E3D7F5;font-size:0.88rem;}
+    footer a{color:#FFC93C;text-decoration:none;font-weight:600;}
     footer a:hover{text-decoration:underline;}
+    footer strong{color:#FFF4E0;}
     .sticky-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,244,224,0.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:0.75rem 5%;display:flex;justify-content:center;gap:0.75rem;z-index:40;transform:translateY(100%);transition:transform 0.3s;}
     .sticky-bar.visible{transform:translateY(0);}
     body.has-sticky-bar{padding-bottom:76px;}
@@ -232,20 +236,34 @@
   <a class="skip-link" href="#api-key">Skip to tool</a>
 
   <nav>
-    <a class="nav-logo" href="https://dhanuksoftwares.com/">Dhanuk<span>Softwares</span></a>
+    <a class="nav-logo" href="/">
+      <svg class="dhanuk-logo-mark" viewBox="0 0 320 320" width="36" height="36" aria-hidden="true">
+        <circle cx="160" cy="160" r="160" fill="#2B1B4D"/>
+        <circle cx="146" cy="186" r="62" fill="none" stroke="#FFF4E0" stroke-width="32"/>
+        <rect x="192" y="76" width="32" height="188" rx="4" fill="#FFF4E0"/>
+        <circle cx="146" cy="186" r="20" fill="#FF6B57"/>
+      </svg>
+      <span class="brand-words">
+        <span class="brand-name">Dhanuk</span>
+        <span class="brand-sub">SOFTWARES</span>
+      </span>
+    </a>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false">
       <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
     </button>
     <ul id="nav-menu">
-      <li><a href="https://dhanuksoftwares.com/">Home</a></li>
-      <li><a href="https://dhanuksoftwares.com/apps/">Apps</a></li>
-      <li><a href="https://dhanuksoftwares.com/nvidia-nim-speed-test/" class="active">Tools</a></li>
-      <li><a href="https://dhanuksoftwares.com/#contact">Contact</a></li>
+      <li><a href="/">Home</a></li>
+      <li><a href="/portfolio/">Work</a></li>
+      <li><a href="/hire-us/">Services</a></li>
+      <li><a href="/apps/">Apps</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/nvidia-nim-speed-test/" class="active">Tools</a></li>
+      <li><a href="/get-a-quote/">Get a Quote</a></li>
     </ul>
   </nav>
 
   <div class="breadcrumb">
-    <a href="https://dhanuksoftwares.com/">Home</a> &rsaquo; <a href="https://dhanuksoftwares.com/nvidia-nim-speed-test/">Tools</a> &rsaquo; NVIDIA NIM Speed Test
+    <a href="/">Home</a> &rsaquo; <a href="/apps/">Apps &amp; Tools</a> &rsaquo; NVIDIA NIM Speed Test
   </div>
 
   <section class="hero">
@@ -502,8 +520,8 @@
   <hr class="section-divider"/>
 
   <footer>
-    <p>&copy; 2026 <strong>Dhanuk Softwares</strong> &middot; <a href="https://dhanuksoftwares.com/">Home</a> &middot; <a href="https://dhanuksoftwares.com/apps/">Apps</a> &middot; <a href="https://dhanuksoftwares.com/privacy/">Privacy</a> &middot; <a href="https://dhanuksoftwares.com/terms/">Terms</a></p>
-    <p style="margin-top:0.5rem;">Made with love in India</p>
+    <p>&copy; 2026 <strong>Dhanuk Softwares</strong> &middot; <a href="/">Home</a> &middot; <a href="/portfolio/">Work</a> &middot; <a href="/hire-us/">Services</a> &middot; <a href="/apps/">Apps</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/get-a-quote/">Get a Quote</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p>
+    <p style="margin-top:0.55rem;">Global App &amp; Website Studio &middot; <a href="https://wa.me/919582918661" target="_blank" rel="noopener">WhatsApp +91 95829 18661</a> &middot; <a href="mailto:sales@dhanuksoftwares.com">sales@dhanuksoftwares.com</a> &middot; <a href="https://x.com/dhanuksoftwares" target="_blank" rel="noopener">X</a> &middot; <a href="https://www.instagram.com/dhanuksoftwares/" target="_blank" rel="noopener">Instagram</a></p>
   </footer>
 
   <div class="sticky-bar" id="sticky-bar">

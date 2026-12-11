@@ -1,7 +1,7 @@
 {
-  "name": "Dhanuk Softwares",
+  "name": "Dhanuk Softwares — Global App & Website Agency",
   "short_name": "Dhanuk",
-  "description": "Indian Android app studio building simple, smart, and useful apps for everyday life.",
+  "description": "Global website and mobile app development agency trusted by 100+ clients worldwide, plus 10+ live Android apps on Google Play.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,10 +9,15 @@
   "theme_color": "#2B1B4D",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/assets/dhanuk-logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

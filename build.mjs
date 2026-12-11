@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { renderApp } from './lib/render.mjs';
 import { renderBlogPost, renderBlogIndex } from './lib/render-blog.mjs';
+import { renderSiteHeader, renderSiteFooter, WA_ICON_SVG } from './lib/chrome.mjs';
 import { migrateAll } from './lib/migrate.mjs';
 import { slugify, ensureUnique } from './lib/slug.mjs';
 
@@ -73,6 +74,14 @@ async function autoFetchFromPlayStore(apps) {
   return dirty;
 }
 
+function normalizeIconUrl(url) {
+  if (!url) return '';
+  if ((url.includes('play-lh.googleusercontent.com') || url.includes('lh3.googleusercontent.com')) && !/[=][whs]\d+/.test(url)) {
+    return url + (url.includes('?') ? '&' : '=') + 'w128';
+  }
+  return url;
+}
+
 function escapeHtml(str) {
   if (str == null) return '';
   return String(str)
@@ -119,20 +128,18 @@ function writeFile(p, content) {
 function renderAppsIndex(apps, baseUrl) {
   const hasApps = apps.length > 0;
   const description = hasApps
-    ? `Browse all ${apps.length} free Android app${apps.length === 1 ? '' : 's'} from Dhanuk Softwares. Download on Google Play, Uptodown, OPPO, Vivo, and more.`
-    : 'Dhanuk Softwares is an Indian Android app studio building simple, smart, and useful apps for everyday life. New apps coming soon.';
-  const ogDescription = hasApps
-    ? `Browse all ${apps.length} free Android app${apps.length === 1 ? '' : 's'} from Dhanuk Softwares. Download on Google Play, Uptodown, OPPO, Vivo, and more.`
-    : 'Indian Android app studio building simple, smart, and useful apps for everyday life. New apps coming soon.';
+    ? `Browse all ${apps.length} live Android app${apps.length === 1 ? '' : 's'} & tools from Dhanuk Softwares. Download on Google Play, Uptodown, OPPO, Vivo, and more.`
+    : 'Dhanuk Softwares builds simple, smart, and useful apps for everyday life. New apps coming soon.';
+  const ogDescription = description;
   const lead = hasApps
-    ? `${apps.length} free Android app${apps.length === 1 ? '' : 's'}. Tap any to learn more.`
-    : 'No apps published yet — check back soon. In the meantime, learn more about us below.';
+    ? `${apps.length} live products & tools built by our studio. Tap any card for screenshots, store links, and guides.`
+    : 'No apps published yet — check back soon.';
 
   const cards = apps.map(a => {
     const href = a.isTool && a.permalink ? a.permalink : `/apps/${a.slug}/`;
     return `
     <a class="app-card" href="${href}" data-app-card data-search="${escapeHtml(((a.name || '') + ' ' + (a.shortDesc || '') + ' ' + (a.category || a.tag || '') + ' ' + (a.keywords || []).join(' ')).toLowerCase())}">
-      ${a.icon ? `<img class="app-icon-img" src="${escapeHtml(a.icon)}" alt="${escapeHtml(a.name)}" loading="lazy" width="56" height="56"/>` : `<div class="app-emoji">${escapeHtml(a.emoji || '📱')}</div>`}
+      ${a.icon ? `<img class="app-icon-img" src="${escapeHtml(normalizeIconUrl(a.icon))}" alt="${escapeHtml(a.name)}" loading="lazy" width="56" height="56"/>` : `<div class="app-emoji">${escapeHtml(a.emoji || '📱')}</div>`}
       <div class="app-name">${escapeHtml(a.name)}</div>
       <div class="app-desc">${escapeHtml(a.shortDesc || '')}</div>
       <div class="app-footer"><span class="app-tag">${escapeHtml(a.category || a.tag || 'Android')}</span></div>
@@ -163,9 +170,9 @@ function renderAppsIndex(apps, baseUrl) {
   <link rel="canonical" href="${baseUrl}/apps/"/>
   <link rel="alternate" hreflang="x-default" href="${baseUrl}/apps/"/>
   <link rel="alternate" hreflang="en" href="${baseUrl}/apps/"/>
-  <link rel="icon" type="image/svg+xml" href="${baseUrl}/favicon.svg"/>
-  <link rel="apple-touch-icon" href="${baseUrl}/apple-touch-icon.png"/>
-  <link rel="manifest" href="${baseUrl}/manifest.json"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.json"/>
   <meta name="theme-color" content="#2B1B4D"/>
 
   <meta property="og:title" content="All Apps by Dhanuk Softwares"/>
@@ -177,139 +184,60 @@ function renderAppsIndex(apps, baseUrl) {
   <meta property="og:image" content="${baseUrl}/og-banner.png"/>
 
   <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:site" content="@dhanuksoftwares"/>
   <meta name="twitter:title" content="All Apps by Dhanuk Softwares"/>
   <meta name="twitter:description" content="${escapeHtml(ogDescription)}"/>
   <meta name="twitter:image" content="${baseUrl}/og-banner.png"/>
 
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet"/>
-  <style>
-    :root { --bg:#FFF4E0; --surface:#FFFFFF; --card:#FFFFFF; --accent:#2B1B4D; --accent2:#FF6B57; --text:#2B1B4D; --muted:#6E6383; --border:#E9DCC3; --danger:#ff5a5f; --warning:#FFC93C; --success:#3DDC97; }
-    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-    html { scroll-behavior:smooth; overflow-wrap:break-word; }
-    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.7; overflow-x:hidden; min-height:100vh; display:flex; flex-direction:column; overflow-wrap:break-word; }
-    body, p, li, h1, h2, h3, h4, a, span, dd, dt, blockquote, code, pre { overflow-wrap:break-word; word-wrap:break-word; }
-    a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
-    .skip-link { position:absolute; left:-9999px; top:0; background:var(--accent); color:#fff; padding:0.7rem 1.2rem; z-index:200; border-radius:0 0 8px 0; text-decoration:none; font-weight:600; }
-    .skip-link:focus { left:0; }
-    nav { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:1rem 5%; background:rgba(255,244,224,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
-    .nav-logo { font-family:'Poppins',sans-serif; font-weight:700; font-size:1.2rem; color:#2B1B4D; text-decoration:none; letter-spacing:-0.02em; }
-    .nav-logo span { color:var(--accent2); }
-    .nav-toggle { display:none; background:transparent; border:1px solid var(--border); border-radius:8px; padding:0.5rem; cursor:pointer; flex-direction:column; gap:4px; width:38px; height:38px; align-items:center; justify-content:center; }
-    .nav-toggle-bar { display:block; width:18px; height:2px; background:var(--text); border-radius:1px; transition:transform 0.2s, opacity 0.2s; }
-    .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) { transform:translateY(6px) rotate(45deg); }
-    .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity:0; }
-    .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform:translateY(-6px) rotate(-45deg); }
-    nav ul { list-style:none; display:flex; gap:1.5rem; }
-    nav ul a { text-decoration:none; color:var(--muted); font-size:0.9rem; font-weight:500; }
-    nav ul a:hover { color:var(--text); }
-    main { flex:1; padding:3rem 5%; }
-    .container { max-width:1100px; margin:0 auto; }
-    .page-title { font-family:'Poppins',sans-serif; font-size:clamp(1.8rem, 4vw, 2.6rem); font-weight:800; letter-spacing:-0.02em; margin-bottom:0.5rem; }
-    .breadcrumb { padding:1rem 5%; font-size:0.85rem; color:var(--muted); }
-    .breadcrumb a { color:var(--muted); text-decoration:none; }
-    .breadcrumb a:hover { color:var(--accent); }
-    .breadcrumb span { word-break:break-word; }
-    .search-bar { margin: 1rem 0 2rem; max-width: 480px; }
-    .search-bar input { width:100%; padding: 0.85rem 1.1rem; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.95rem; }
-    .search-bar input:focus { outline:none; border-color: var(--accent); }
-    .search-bar input::placeholder { color: var(--muted); }
-    .lead { color:var(--muted); margin-bottom:2rem; font-size:1.05rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1.5rem; }
-    .app-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:2rem; text-decoration:none; color:var(--text); transition:border-color 0.2s, transform 0.2s; display:block; min-width:0; }
-    .app-card:hover { border-color:var(--accent); transform:translateY(-3px); }
-    .app-card[hidden] { display:none; }
-    .app-card.empty-state { grid-column: 1 / -1; text-align:center; padding: 3rem 2rem; color: var(--muted); }
-    .app-icon-img { width:56px; height:56px; border-radius:12px; margin-bottom:1rem; object-fit:cover; }
-    .app-emoji { font-size:2.5rem; margin-bottom:1rem; line-height:1; }
-    .app-name { font-family:'Inter',sans-serif; font-size:1.15rem; font-weight:700; margin-bottom:0.5rem; }
-    .app-desc { color:var(--muted); font-size:0.9rem; line-height:1.5; }
-    .app-footer { margin-top:1rem; }
-    .app-tag { display:inline-block; font-size:0.75rem; padding:0.25rem 0.75rem; border-radius:999px; background:rgba(43,27,77,0.1); color:var(--accent); border:1px solid rgba(43,27,77,0.2); }
-    .empty-state-block { text-align:center; padding: 3rem 2rem; background: var(--surface); border:1px solid var(--border); border-radius: 16px; color: var(--muted); }
-    .empty-state-block h2 { font-family:'Inter',sans-serif; font-size: 1.4rem; font-weight:700; color: var(--text); margin-bottom:0.5rem; }
-    .empty-state-block a { color: var(--accent); text-decoration:none; font-weight:600; }
-    .empty-state-block a:hover { text-decoration:underline; }
-    footer { text-align:center; padding:2rem 5%; background:#2B1B4D; color:rgba(255,244,224,0.85); font-size:0.85rem; margin-top:2rem; }
-    footer a { color:#FFC93C; text-decoration:none; }
-    footer strong { color:#FFF4E0; }
-    footer .footer-links a { margin: 0 0.4rem; }
-    @media (max-width: 768px) {
-      .nav-toggle { display:flex; }
-      nav ul { display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0; background:rgba(255,244,224,0.98); border-bottom:1px solid var(--border); padding:0.5rem 0; }
-      nav ul.open { display:flex; }
-      nav ul li { width:100%; }
-      nav ul a { display:block; padding:0.75rem 5%; }
-      main { padding:2rem 5%; }
-      .grid { grid-template-columns:1fr; gap:1rem; }
-      .app-card { padding:1.5rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *,*::before,*::after { animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
-    }
-  </style>${hasApps ? `
-  <!-- JSON-LD: ItemList of apps for search-engine discovery -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/agency.css?v=20261210v3"/>${hasApps ? `
   <script type="application/ld+json">
 ${itemListJson}
   </script>` : ''}
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to main content</a>
-  <nav>
-    <a class="nav-logo" href="${baseUrl}/">Dhanuk<span>Softwares</span></a>
-    <button class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Open navigation menu">
-      <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
-    </button>
-    <ul id="nav-menu">
-      <li><a href="${baseUrl}/">Home</a></li>
-      <li><a href="${baseUrl}/apps/">All Apps</a></li>
-      <li><a href="${baseUrl}/privacy/">Privacy</a></li>
-      <li><a href="${baseUrl}/terms/">Terms</a></li>
-    </ul>
+  <a href="#main" class="skip-link visually-hidden">Skip to main content</a>
+  ${renderSiteHeader('apps')}
+  <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+    <div class="wrap">
+      <a href="/">Home</a> &rsaquo; <span>All Apps</span>
+    </div>
   </nav>
-  <main id="main">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="${baseUrl}/">Home</a> &rsaquo; <span>All Apps</span>
-      </nav>
-      <h1 class="page-title">All Apps by Dhanuk Softwares</h1>
-      <p class="lead">${escapeHtml(lead)}</p>${hasApps ? `
-      <div class="search-bar">
-        <input type="search" id="app-search" placeholder="Search apps by name, category, or keyword..." aria-label="Search apps"/>
+  <section class="blog-hero-band">
+    <div class="wrap">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>In-House Product Lab &middot; ${apps.length} Live Builds</div>
+      <h1 class="h-display" style="color:var(--cream); max-inline-size:20ch; margin-block-end:0.8rem;">
+        Apps &amp; tools <span class="serif-accent" style="color:var(--gold);">built by Dhanuk.</span>
+      </h1>
+      <p class="lead-copy" style="color:var(--ink-muted);">${escapeHtml(lead)}</p>
+    </div>
+  </section>
+  <main id="main" class="section">
+    <div class="wrap">${hasApps ? `
+      <div class="blog-search-bar">
+        <input type="search" id="app-search" class="blog-search-input" placeholder="Search apps by name, category, or keyword..." aria-label="Search apps"/>
       </div>` : ''}
-      <div class="grid" id="apps-grid">${hasApps ? cards : `<div class="empty-state-block"><h2>No apps yet</h2><p>We're building new apps — check back soon. <a href="${baseUrl}/#apps">Read more about us</a> or <a href="${baseUrl}/#contact">get in touch</a>.</p></div>`}</div>
+      <div class="apps-grid" id="apps-grid">${hasApps ? cards : `<div class="legal-card" style="grid-column:1/-1;text-align:center;"><h2>No apps yet</h2><p>We're building new apps — check back soon or <a href="/get-a-quote/">request a custom build</a>.</p></div>`}</div>
+      <aside class="post-agency-cta" style="margin-block-start:3rem;" aria-label="Build a custom mobile app">
+        <div class="eyebrow" style="margin:0; color:var(--gold);">Custom Mobile App Agency</div>
+        <h2>Want us to design &amp; launch your Android or iOS app?</h2>
+        <p>100+ global clients trust Dhanuk Softwares for end-to-end product design, backend engineering, and store publishing.</p>
+        <div class="btn-row">
+          <a class="btn btn-wa btn-sm" href="https://wa.me/919582918661?text=Hi%20Dhanuk%20Softwares%2C%20I%20want%20to%20build%20a%20mobile%20app." target="_blank" rel="noopener">WhatsApp +91 95829 18661</a>
+          <a class="btn btn-gold btn-sm" href="/get-a-quote/">Get a Free Quote &rarr;</a>
+        </div>
+      </aside>
     </div>
   </main>
-  <footer>
-    <p>&copy; <span id="footer-year">2026</span> <strong>Dhanuk Softwares</strong>. All rights reserved.</p>
-    <p class="footer-links" style="margin-top:0.4rem;">
-      <a href="${baseUrl}/">Home</a> &middot;
-      <a href="${baseUrl}/apps/">Apps</a> &middot;
-      <a href="${baseUrl}/privacy/">Privacy</a> &middot;
-      <a href="${baseUrl}/terms/">Terms</a> &middot;
-      <a href="mailto:support@dhanuksoftwares.com">Support</a>
-    </p>
-    <p style="margin-top:0.4rem;">Made with &#9829; in India &middot; GST &amp; MSME Registered</p>
-  </footer>
+  ${renderSiteFooter()}
+  <a class="wa-float" href="https://wa.me/919582918661?text=Hi%20Dhanuk%20Softwares%2C%20I%27d%20like%20to%20discuss%20an%20app%20project." target="_blank" rel="noopener" aria-label="WhatsApp Us — Chat with Dhanuk Softwares">
+    ${WA_ICON_SVG}
+    <span class="wa-float-label">WhatsApp Us</span>
+  </a>
+  <script src="/assets/agency.js?v=20261210v3" defer></script>
   <script>
-    document.getElementById('footer-year').textContent = new Date().getFullYear();
-    (function() {
-      var btn = document.getElementById('nav-toggle');
-      var menu = document.getElementById('nav-menu');
-      if (!btn || !menu) return;
-      btn.addEventListener('click', function() {
-        var open = menu.classList.toggle('open');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      menu.querySelectorAll('a').forEach(function(a) {
-        a.addEventListener('click', function() {
-          menu.classList.remove('open');
-          btn.setAttribute('aria-expanded', 'false');
-        });
-      });
-    })();
-    // Client-side search for WebSite schema SearchAction target
     (function() {
       var input = document.getElementById('app-search');
       if (!input) return;
@@ -323,16 +251,17 @@ ${itemListJson}
         cards.forEach(function(c) {
           var hay = c.getAttribute('data-search') || '';
           var match = !q || hay.indexOf(q) !== -1;
-          if (match) { c.hidden = false; visible++; } else { c.hidden = true; }
+          c.hidden = !match;
+          if (match) visible++;
         });
-        // Show/hide no-results message
         var existing = document.getElementById('no-results');
         if (q && visible === 0) {
           if (!existing) {
             var div = document.createElement('div');
             div.id = 'no-results';
-            div.className = 'empty-state-block';
-            div.style.marginTop = '1rem';
+            div.className = 'legal-card';
+            div.style.marginTop = '1.25rem';
+            div.style.textAlign = 'center';
             div.innerHTML = '<h2>No matches</h2><p>No apps match "<span id="qterm"></span>". Try a different search term.</p>';
             document.getElementById('apps-grid').after(div);
           }
@@ -340,7 +269,6 @@ ${itemListJson}
         } else if (existing) {
           existing.remove();
         }
-        // Update URL (replaceState, no scroll)
         var newUrl = q ? '?q=' + encodeURIComponent(q) : window.location.pathname;
         window.history.replaceState({}, '', newUrl);
       }
@@ -570,23 +498,12 @@ async function main() {
 }
 
 function generate404Html(apps) {
-  // Build suggestions grid dynamically from current apps (no dead links)
-  const suggestions = (apps || []).slice(0, 4).map(a => {
-    const emoji = a.emoji || '📱';
-    return `<a href="${BASE_URL}/apps/${a.slug}/"><span class="emoji">${escapeHtml(emoji)}</span><span class="name">${escapeHtml(a.name)}</span></a>`;
-  }).join('\n');
-  const showSuggestions = suggestions.length > 0;
-  const suggestionsBlock = showSuggestions
-    ? `<div class="suggestions">
-        <h2>${apps.length === 1 ? 'Browse our app' : 'Browse our apps'}</h2>
-        <div class="suggestions-grid">
-          ${suggestions}
-        </div>
-      </div>`
-    : `<div class="suggestions-empty">
-        <h2>Want to see what we build?</h2>
-        <p>We're a small Indian Android app studio. <a href="${BASE_URL}/apps/">Check back soon</a> or <a href="${BASE_URL}/#contact">get in touch</a>.</p>
-      </div>`;
+  const suggestions = (apps || []).filter(a => !a.isTool).slice(0, 4).map(a => `
+        <a class="app-card" href="/apps/${escapeHtml(a.slug)}/">
+          ${a.icon ? `<img class="app-icon-img" src="${escapeHtml(a.icon)}" alt="${escapeHtml(a.name)}" loading="lazy" width="52" height="52"/>` : `<div class="app-emoji">${escapeHtml(a.emoji || '📱')}</div>`}
+          <div class="app-name">${escapeHtml(a.name)}</div>
+          <div class="app-footer"><span class="app-tag">${escapeHtml(a.category || 'Android')}</span></div>
+        </a>`).join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -594,82 +511,36 @@ function generate404Html(apps) {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Page Not Found · Dhanuk Softwares</title>
-  <meta name="description" content="The page you're looking for doesn't exist. Browse our apps or head back home."/>
+  <meta name="description" content="The page you're looking for doesn't exist. Browse our work, apps, or head back home."/>
   <meta name="robots" content="noindex, nofollow"/>
   <link rel="canonical" href="${BASE_URL}/"/>
-  <link rel="alternate" hreflang="x-default" href="${BASE_URL}/"/>
-  <link rel="alternate" hreflang="en" href="${BASE_URL}/"/>
-  <meta property="og:title" content="Page Not Found · Dhanuk Softwares"/>
-  <meta property="og:description" content="The page you're looking for doesn't exist. Browse our apps or head back home."/>
-  <meta property="og:url" content="${BASE_URL}/"/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="Dhanuk Softwares"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="theme-color" content="#2B1B4D"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet"/>
-  <style>
-    :root { --bg:#FFF4E0; --surface:#FFFFFF; --card:#FFFFFF; --accent:#2B1B4D; --accent2:#FF6B57; --text:#2B1B4D; --muted:#6E6383; --border:#E9DCC3; --danger:#ff5a5f; --warning:#FFC93C; --success:#3DDC97; }
-    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-    html { scroll-behavior:smooth; overflow-wrap:break-word; }
-    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.7; overflow-x:hidden; display:flex; flex-direction:column; min-height:100vh; }
-    nav { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:1rem 5%; background:rgba(255,244,224,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
-    .nav-logo { font-family:'Poppins',sans-serif; font-weight:700; font-size:1.2rem; color:#2B1B4D; text-decoration:none; letter-spacing:-0.02em; }
-    .nav-logo span { color:var(--accent2); }
-    nav ul { list-style:none; display:flex; gap:2rem; }
-    nav ul a { text-decoration:none; color:var(--muted); font-size:0.9rem; font-weight:500; }
-    nav ul a:hover { color:var(--text); }
-    main { flex:1; display:flex; align-items:center; justify-content:center; padding:4rem 5%; text-align:center; }
-    .error-code { font-family:'Inter',sans-serif; font-size:clamp(5rem, 18vw, 9rem); font-weight:800; line-height:1; background:linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:-0.04em; margin-bottom:1rem; }
-    h1 { font-family:'Poppins',sans-serif; font-size:clamp(1.6rem, 4vw, 2.4rem); font-weight:700; letter-spacing:-1px; margin-bottom:0.75rem; }
-    p { color:var(--muted); max-width:520px; margin:0 auto 2rem; font-size:1.05rem; }
-    .actions { display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-bottom:3rem; }
-    .btn { padding:0.85rem 1.6rem; border-radius:10px; text-decoration:none; font-weight:600; font-size:1rem; display:inline-flex; align-items:center; gap:0.5rem; transition:transform 0.15s, background 0.2s; max-width:100%; white-space:normal; text-align:center; justify-content:center; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    .btn-primary:hover { background:#1E1339; transform:translateY(-1px); }
-    .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
-    .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
-    .suggestions { max-width:680px; margin:0 auto; }
-    .suggestions h2 { font-family:'Inter',sans-serif; font-size:1.1rem; font-weight:700; color:var(--muted); margin-bottom:1rem; text-align:left; }
-    .suggestions-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.75rem; }
-    .suggestions a { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem; text-decoration:none; color:var(--text); text-align:center; transition:border-color 0.2s, transform 0.15s; display:block; }
-    .suggestions a:hover { border-color:var(--accent); transform:translateY(-2px); }
-    .suggestions a .emoji { font-size:1.6rem; display:block; margin-bottom:0.4rem; }
-    .suggestions a .name { font-family:'Inter',sans-serif; font-weight:700; font-size:0.95rem; }
-    .suggestions-empty { max-width:520px; margin:0 auto; padding:1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
-    .suggestions-empty h2 { font-family:'Inter',sans-serif; font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:0.5rem; }
-    .suggestions-empty a { color:var(--accent); text-decoration:none; font-weight:600; }
-    .suggestions-empty a:hover { text-decoration:underline; }
-    footer { text-align:center; padding:2rem 5%; background:#2B1B4D; color:rgba(255,244,224,0.85); font-size:0.85rem; }
-    footer a { color:#FFC93C; text-decoration:none; }
-    footer strong { color:#FFF4E0; }
-    @media (max-width: 768px) { nav ul { display:none; } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/agency.css?v=20261210v3"/>
 </head>
 <body>
-  <nav>
-    <a class="nav-logo" href="${BASE_URL}/">Dhanuk<span>Softwares</span></a>
-    <ul>
-      <li><a href="${BASE_URL}/#apps">Apps</a></li>
-      <li><a href="${BASE_URL}/apps/">All Apps</a></li>
-      <li><a href="${BASE_URL}/#contact">Contact</a></li>
-    </ul>
-  </nav>
-  <main>
-    <div>
-      <div class="error-code">404</div>
-      <h1>This page doesn't exist</h1>
-      <p>The link may be broken, or the page may have been removed. Head back home or check out our apps below.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="${BASE_URL}/">&larr; Back to Home</a>
-        <a class="btn btn-outline" href="${BASE_URL}/apps/">View All Apps</a>
+  <a href="#main" class="skip-link visually-hidden">Skip to content</a>
+  ${renderSiteHeader()}
+  <main id="main" class="error-hero">
+    <div class="wrap">
+      <div class="error-code">4<span>0</span>4</div>
+      <h1 class="h-section" style="margin-block-end:0.75rem;">This page doesn't exist</h1>
+      <p class="lead-copy" style="margin-inline:auto; margin-block-end:1.85rem;">The link may have moved or been updated. Explore our agency work, live apps, or get a quote below.</p>
+      <div class="btn-row" style="justify-content:center; margin-block-end:3rem;">
+        <a class="btn btn-plum" href="/">&larr; Back to Home</a>
+        <a class="btn btn-coral" href="/portfolio/">View Portfolio</a>
+        <a class="btn btn-wa" href="https://wa.me/919582918661" target="_blank" rel="noopener">WhatsApp Us</a>
       </div>
-      ${suggestionsBlock}
+      ${suggestions ? `<div style="text-align:start;"><h2 class="h-card" style="margin-block-end:1rem;">Popular Apps from Dhanuk Softwares</h2><div class="apps-grid">${suggestions}</div></div>` : ''}
     </div>
   </main>
-  <footer>
-    <p>&copy; <span id="footer-year">2026</span> <strong>Dhanuk Softwares</strong> · GST &amp; MSME Registered · Made with love in India</p>
-  </footer>
-  <script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
+  ${renderSiteFooter()}
+  <script src="/assets/agency.js?v=20261210v3" defer></script>
 </body>
 </html>
 `;
@@ -703,6 +574,15 @@ function generateHeaders() {
 
 /blog/*
   Cache-Control: public, max-age=3600, must-revalidate
+
+/hire-us/
+  Cache-Control: public, max-age=300, must-revalidate
+
+/portfolio/
+  Cache-Control: public, max-age=300, must-revalidate
+
+/get-a-quote/
+  Cache-Control: public, max-age=300, must-revalidate
 
 /privacy/
   Cache-Control: public, max-age=86400, must-revalidate
@@ -822,8 +702,9 @@ function injectHomeOrganization(html) {
       height: 630
     },
     image: `${BASE_URL}/og-banner.png`,
-    description: 'Dhanuk Softwares is an Indian Android app development company building simple, smart, and useful apps for everyday life.',
-    email: 'support@dhanuksoftwares.com',
+    description: 'Dhanuk Softwares is a global website and mobile app development agency trusted by 100+ clients worldwide. We design and engineer custom websites, e-commerce storefronts, and mobile apps.',
+    email: 'sales@dhanuksoftwares.com',
+    telephone: '+91-95829-18661',
     foundingDate: '2024',
     address: {
       '@type': 'PostalAddress',
@@ -831,22 +712,32 @@ function injectHomeOrganization(html) {
       addressRegion: 'Uttar Pradesh',
       addressCountry: 'IN'
     },
-    contactPoint: [{
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      email: 'support@dhanuksoftwares.com',
-      availableLanguage: ['English', 'Hindi']
-    }],
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        telephone: '+91-95829-18661',
+        email: 'sales@dhanuksoftwares.com',
+        availableLanguage: ['English', 'Hindi']
+      },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'support@dhanuksoftwares.com',
+        availableLanguage: ['English', 'Hindi']
+      }
+    ],
     founder: {
       '@type': 'Person',
       name: 'Aasheesh Singh',
-      jobTitle: 'Founder & Owner'
+      jobTitle: 'Founder & Lead Engineer'
     },
-    areaServed: { '@type': 'Country', name: 'India' },
-    knowsAbout: ['Android Development', 'Kotlin', 'Java', 'Mobile Apps', 'Astrology Apps', 'Productivity Apps', 'Document Scanning', 'Photo Editing'],
+    areaServed: 'Worldwide',
+    knowsAbout: ['Website Development', 'Mobile App Development', 'UI/UX Design', 'E-Commerce Development', 'Shopify', 'WooCommerce', 'Next.js', 'Flutter', 'Android Development', 'Kotlin', 'AI Integration', 'Cloudflare Pages'],
     sameAs: [
+      'https://x.com/dhanuksoftwares',
+      'https://www.instagram.com/dhanuksoftwares/',
       'https://github.com/aasheesh333',
-      'https://twitter.com/dhanuksoftwares',
       'https://www.linkedin.com/company/dhanuksoftwares'
     ]
   };
@@ -864,8 +755,8 @@ function injectHomeWebSiteSchema(html) {
     '@id': `${BASE_URL}/#website`,
     name: 'Dhanuk Softwares',
     url: BASE_URL + '/',
-    description: 'Dhanuk Softwares is an Indian Android app development company building simple, smart, and useful apps for everyday life.',
-    inLanguage: 'en-IN',
+    description: 'Dhanuk Softwares is a global website and mobile app development agency trusted by 100+ clients worldwide, plus an in-house studio with 10+ live apps on Google Play.',
+    inLanguage: 'en',
     publisher: {
       '@id': `${BASE_URL}/#organization`
     },
@@ -891,20 +782,20 @@ function injectHomeAppsList(html, apps) {
   if (apps.length === 0) {
     // Empty state — replace loading placeholder with a search-engine-readable message
     return html
-      .replace(/<div class="stat-num" id="app-count-stat">[^<]*<\/div>/, '<div class="stat-num" id="app-count-stat">0</div>')
+      .replace(/<(div|span) class="stat-num" id="app-count-stat">[^<]*<\/\1>/, '<$1 class="stat-num" id="app-count-stat">0</$1>')
       .replace(/<div class="apps-loading loading-pulse">Loading apps[^<]*<\/div>/,
         '<div class="empty-state-block"><p>No apps published yet — check back soon.</p></div>');
   }
 
   // SSR count in stats box
-  html = html.replace(/<div class="stat-num" id="app-count-stat">[^<]*<\/div>/,
-    `<div class="stat-num" id="app-count-stat">${apps.length}+</div>`);
+  html = html.replace(/<(div|span) class="stat-num" id="app-count-stat">[^<]*<\/\1>/,
+    `<$1 class="stat-num" id="app-count-stat">${apps.length}+</$1>`);
 
   // SSR noscript + JS-rendered cards
   const cards = apps.map(a => {
     const href = a.isTool && a.permalink ? a.permalink : `/apps/${a.slug}/`;
     return `<a class="app-card" href="${href}">
-      ${a.icon ? `<img class="app-icon-img" src="${escapeHtml(a.icon)}" alt="${escapeHtml(a.name)}" loading="lazy" width="56" height="56"/>` : `<div class="app-emoji">${escapeHtml(a.emoji || '📱')}</div>`}
+      ${a.icon ? `<img class="app-icon-img" src="${escapeHtml(normalizeIconUrl(a.icon))}" alt="${escapeHtml(a.name)}" loading="lazy" width="56" height="56"/>` : `<div class="app-emoji">${escapeHtml(a.emoji || '📱')}</div>`}
       <div class="app-name">${escapeHtml(a.name)}</div>
       <div class="app-desc">${escapeHtml(a.shortDesc || '')}</div>
       <div class="app-footer"><span class="app-tag">${escapeHtml(a.category || a.tag || 'Android')}</span></div>
