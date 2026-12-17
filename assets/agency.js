@@ -1,12 +1,13 @@
 /* ==========================================================================
-   Dhanuk Softwares — Unified Client Runtime v3.0 (Zero Dependencies)
-   - Mobile drawer navigation across ALL pages
-   - Interactive Instant Project Scope & Price Estimator (USD / INR)
-   - Native <dialog> Quick Quote modal + closedby="any" Safari fallback
-   - Accessible form validation (:user-invalid + WeakMap fallback + dynamic
-     aria-describedby + centralized polite live region)
-   - Portfolio & Blog live search / category filters
-   - Pausable ticker (WCAG 2.2.2)
+   Dhanuk Softwares — Luxury Editorial Runtime v5.0 (Zero Dependencies)
+   - Zero-Crop Cinematic Hero Showcase Switcher ([data-cinema])
+   - Ambient Velvet Cursor Spotlight on Dark Sheets ([data-spotlight])
+   - Subtle Cuberto Magnetic Pill Hover ([data-magnetic], fine pointer only)
+   - Mobile Drawer Navigation across ALL pages
+   - Interactive Instant Scope & Price Estimator (USD / INR)
+   - Native <dialog> Quick Quote Modal + Safari closedby="any" fallback
+   - Accessible Form Validation (:user-invalid + WeakMap + live region)
+   - Portfolio & Blog Search/Category Filters
    ========================================================================== */
 
 (() => {
@@ -36,14 +37,66 @@
     });
   }
 
-  // ── Accessible marquee Pause/Play toggle (no aria-pressed on toggling label) ──
+  // ── Cinematic Hero Zero-Crop Showcase Switcher ([data-cinema]) ─────────
+  const cinema = document.querySelector('[data-cinema]');
+  if (cinema) {
+    const tabs = Array.from(cinema.querySelectorAll('[data-cinema-tab]'));
+    const slides = Array.from(cinema.querySelectorAll('[data-cinema-slide]'));
+    function activateSlide(key) {
+      tabs.forEach((t) => t.setAttribute('aria-selected', t.dataset.cinemaTab === key ? 'true' : 'false'));
+      slides.forEach((s) => { s.hidden = s.dataset.cinemaSlide !== key; });
+    }
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => activateSlide(t.dataset.cinemaTab));
+    });
+  }
+
+  // ── Desktop-Only Fine Pointer Micro-Interactions (Spotlight + Magnetic) ─
+  const canHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  if (canHoverFine) {
+    // Velvet ambient cursor spotlight on dark Obsidian Plum sheets
+    document.querySelectorAll('[data-spotlight]').forEach((sheet) => {
+      let rafId = 0;
+      let nextX = '50%';
+      let nextY = '25%';
+      sheet.addEventListener('pointermove', (e) => {
+        const r = sheet.getBoundingClientRect();
+        nextX = `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`;
+        nextY = `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`;
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            sheet.style.setProperty('--mx', nextX);
+            sheet.style.setProperty('--my', nextY);
+            rafId = 0;
+          });
+        }
+      });
+    });
+
+    // Subtle tactile magnetic pull (capped ±4.5px, clean reset on leave/blur)
+    document.querySelectorAll('[data-magnetic]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4.5;
+        const dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3.5;
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      const reset = () => { el.style.transform = ''; };
+      el.addEventListener('pointerleave', reset);
+      el.addEventListener('blur', reset);
+    });
+  }
+
+  // ── Accessible Marquee Pause/Play Toggle (WCAG 2.2.2) ──────────────────
   document.querySelectorAll('[data-marquee-toggle]').forEach((btn) => {
     const targetId = btn.getAttribute('aria-controls');
     const track = targetId ? document.getElementById(targetId) : null;
     if (!track) return;
     btn.addEventListener('click', () => {
       const paused = track.classList.toggle('is-paused');
-      btn.textContent = paused ? 'Play ticker' : 'Pause ticker';
+      btn.textContent = paused ? 'Play' : 'Pause';
     });
   });
 
@@ -201,7 +254,7 @@
     applyCurrency(form.dataset.currency || 'USD');
   }
 
-  // ── Centralized polite live region for form error announcements (MWG) ──
+  // ── Centralized polite live region for form error announcements ────────
   const announcer = document.createElement('div');
   announcer.setAttribute('aria-live', 'polite');
   announcer.className = 'visually-hidden';
@@ -400,36 +453,39 @@
 
   document.querySelectorAll('form[data-quote-form]').forEach(initQuoteForm);
 
-  // ── Portfolio page filters (All / Websites / Apps) ─────────────────────
+  // ── Portfolio Filters (All / Websites / Figma UI / Apps) ───────────────
   const filterRoot = document.querySelector('[data-portfolio-filter]');
   if (filterRoot) {
     const pills = Array.from(filterRoot.querySelectorAll('[data-filter]'));
     const sitesSection = document.getElementById('websites-section');
+    const uiSection = document.getElementById('uiux-section');
     const appsSection = document.getElementById('apps-section');
     const note = document.getElementById('pf-result-note');
     const siteCards = Array.from(document.querySelectorAll('[data-pf-item="website"]'));
+    const uiCards = Array.from(document.querySelectorAll('[data-pf-item="uiux"]'));
     const appRows = Array.from(document.querySelectorAll('[data-pf-item="app"]'));
 
-    const countAll = filterRoot.querySelector('[data-count="all"]');
-    const countWeb = filterRoot.querySelector('[data-count="website"]');
-    const countApp = filterRoot.querySelector('[data-count="app"]');
-    if (countAll) countAll.textContent = String(siteCards.length + appRows.length);
-    if (countWeb) countWeb.textContent = String(siteCards.length);
-    if (countApp) countApp.textContent = String(appRows.length);
+    const setCount = (k, n) => { const el = filterRoot.querySelector(`[data-count="${k}"]`); if (el) el.textContent = String(n); };
+    setCount('all', siteCards.length + uiCards.length + appRows.length);
+    setCount('website', siteCards.length);
+    setCount('uiux', uiCards.length);
+    setCount('app', appRows.length);
 
     function applyFilter(mode, pushHash) {
-      const showSites = mode !== 'app';
-      const showApps = mode !== 'website';
+      const showSites = mode === 'all' || mode === 'website';
+      const showUi = mode === 'all' || mode === 'uiux';
+      const showApps = mode === 'all' || mode === 'app';
       if (sitesSection) sitesSection.hidden = !showSites;
+      if (uiSection) uiSection.hidden = !showUi;
       if (appsSection) appsSection.hidden = !showApps;
       siteCards.forEach((el) => { el.hidden = !showSites; });
+      uiCards.forEach((el) => { el.hidden = !showUi; });
       appRows.forEach((el) => { el.hidden = !showApps; });
       pills.forEach((p) => p.setAttribute('aria-selected', p.dataset.filter === mode ? 'true' : 'false'));
-      const shown = (showSites ? siteCards.length : 0) + (showApps ? appRows.length : 0);
+      const shown = (showSites ? siteCards.length : 0) + (showUi ? uiCards.length : 0) + (showApps ? appRows.length : 0);
       if (note) {
-        note.textContent = mode === 'all'
-          ? `Showing all ${shown} featured projects & apps`
-          : `Showing ${shown} ${mode === 'website' ? 'websites & storefronts' : 'live apps & tools'}`;
+        const labels = { all: 'selected websites, UI systems & apps', website: 'websites & digital storefronts', uiux: 'Figma mobile & product UI/UX systems', app: 'mobile apps & web tools' };
+        note.textContent = `Showing ${shown} ${labels[mode] || labels.all}`;
       }
       if (pushHash) {
         const nextUrl = mode === 'all' ? window.location.pathname : `${window.location.pathname}#${mode}`;
@@ -439,7 +495,7 @@
 
     pills.forEach((p) => p.addEventListener('click', () => applyFilter(p.dataset.filter, true)));
     const hash = (window.location.hash || '').replace('#', '');
-    applyFilter(hash === 'website' || hash === 'app' ? hash : 'all', false);
+    applyFilter(['website', 'uiux', 'app'].includes(hash) ? hash : 'all', false);
   }
 
   // ── Blog index search + category filter ────────────────────────────────

@@ -191,8 +191,8 @@ function renderAppsIndex(apps, baseUrl) {
 
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/assets/agency.css?v=20261210v3"/>${hasApps ? `
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/agency.css?v=20261212v5"/>${hasApps ? `
   <script type="application/ld+json">
 ${itemListJson}
   </script>` : ''}
@@ -223,7 +223,7 @@ ${itemListJson}
       <aside class="post-agency-cta" style="margin-block-start:3rem;" aria-label="Build a custom mobile app">
         <div class="eyebrow" style="margin:0; color:var(--gold);">Custom Mobile App Agency</div>
         <h2>Want us to design &amp; launch your Android or iOS app?</h2>
-        <p>100+ global clients trust Dhanuk Softwares for end-to-end product design, backend engineering, and store publishing.</p>
+        <p>50+ clients trust Dhanuk Softwares for end-to-end product design, backend engineering, and store publishing.</p>
         <div class="btn-row">
           <a class="btn btn-wa btn-sm" href="https://wa.me/919582918661?text=Hi%20Dhanuk%20Softwares%2C%20I%20want%20to%20build%20a%20mobile%20app." target="_blank" rel="noopener">WhatsApp +91 95829 18661</a>
           <a class="btn btn-gold btn-sm" href="/get-a-quote/">Get a Free Quote &rarr;</a>
@@ -236,7 +236,7 @@ ${itemListJson}
     ${WA_ICON_SVG}
     <span class="wa-float-label">WhatsApp Us</span>
   </a>
-  <script src="/assets/agency.js?v=20261210v3" defer></script>
+  <script src="/assets/agency.js?v=20261212v5" defer></script>
   <script>
     (function() {
       var input = document.getElementById('app-search');
@@ -291,8 +291,8 @@ function generateSitemap(apps, baseUrl, posts = []) {
     { loc: `${baseUrl}/blog/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
     { loc: `${baseUrl}/privacy/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/terms/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
-    { loc: `${baseUrl}/cookies/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/refund-policy/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
+    { loc: `${baseUrl}/cookies/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/hire-us/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
     { loc: `${baseUrl}/portfolio/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
     { loc: `${baseUrl}/get-a-quote/`, priority: '0.8', changefreq: 'monthly', lastmod: TODAY },
@@ -432,7 +432,7 @@ async function main() {
     }
   }
 
-  // SEO: Privacy / Terms / Cookies policy pages + Hire Us services page + Portfolio & Get a Quote (each becomes /<page>/index.html)
+  // SEO: Privacy / Terms / Cookies policy pages + Hire Us services page + Portfolio, Get a Quote & Contact Us (each becomes /<page>/index.html)
   for (const page of ['privacy', 'terms', 'cookies', 'refund-policy', 'hire-us', 'portfolio', 'get-a-quote', 'contact-us']) {
     const src = path.join(ROOT, `${page}.html`);
     if (fs.existsSync(src)) {
@@ -441,6 +441,15 @@ async function main() {
       fs.copyFileSync(src, path.join(pageDir, 'index.html'));
       console.log(`  /${page}/`);
     }
+  }
+
+  // Also publish /contactus/ alias serving the exact Business & Contact Information page cleanly (HTTP 200)
+  const contactSrc = path.join(ROOT, 'contact-us.html');
+  if (fs.existsSync(contactSrc)) {
+    const contactAliasDir = path.join(DIST, 'contactus');
+    mkdirp(contactAliasDir);
+    fs.copyFileSync(contactSrc, path.join(contactAliasDir, 'index.html'));
+    console.log('  /contactus/ (alias)');
   }
 
   // SEO: Tool pages (docs/<page>.html → /<page>/index.html)
@@ -521,8 +530,8 @@ function generate404Html(apps) {
   <meta name="theme-color" content="#2B1B4D"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/assets/agency.css?v=20261210v3"/>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/agency.css?v=20261212v5"/>
 </head>
 <body>
   <a href="#main" class="skip-link visually-hidden">Skip to content</a>
@@ -541,7 +550,7 @@ function generate404Html(apps) {
     </div>
   </main>
   ${renderSiteFooter()}
-  <script src="/assets/agency.js?v=20261210v3" defer></script>
+  <script src="/assets/agency.js?v=20261212v5" defer></script>
 </body>
 </html>
 `;
@@ -585,6 +594,15 @@ function generateHeaders() {
 /get-a-quote/
   Cache-Control: public, max-age=300, must-revalidate
 
+/refund-policy/
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/contact-us/
+  Cache-Control: public, max-age=300, must-revalidate
+
+/contactus/
+  Cache-Control: public, max-age=300, must-revalidate
+
 /privacy/
   Cache-Control: public, max-age=86400, must-revalidate
 
@@ -592,9 +610,6 @@ function generateHeaders() {
   Cache-Control: public, max-age=86400, must-revalidate
 
 /cookies/
-  Cache-Control: public, max-age=86400, must-revalidate
-
-/refund-policy/
   Cache-Control: public, max-age=86400, must-revalidate
 
 /nvidia-nim-speed-test/
@@ -703,14 +718,16 @@ function injectHomeOrganization(html) {
       height: 630
     },
     image: `${BASE_URL}/og-banner.png`,
-    description: 'Dhanuk Softwares is a global website and mobile app development agency trusted by 100+ clients worldwide. We design and engineer custom websites, e-commerce storefronts, and mobile apps.',
+    description: 'Dhanuk Softwares is a global website and mobile app development agency trusted by 50+ clients worldwide. We design and engineer custom websites, e-commerce storefronts, and mobile apps.',
     email: 'sales@dhanuksoftwares.com',
     telephone: '+91-95829-18661',
     foundingDate: '2024',
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Balesh Yadav Building, Wazidpur Rasoolpur, B Block, Sector 63',
       addressLocality: 'Noida',
       addressRegion: 'Uttar Pradesh',
+      postalCode: '201309',
       addressCountry: 'IN'
     },
     contactPoint: [
@@ -756,7 +773,7 @@ function injectHomeWebSiteSchema(html) {
     '@id': `${BASE_URL}/#website`,
     name: 'Dhanuk Softwares',
     url: BASE_URL + '/',
-    description: 'Dhanuk Softwares is a global website and mobile app development agency trusted by 100+ clients worldwide, plus an in-house studio with 10+ live apps on Google Play.',
+    description: 'Dhanuk Softwares is a global website and mobile app development agency trusted by 50+ clients worldwide, plus an in-house studio with 10+ live apps on Google Play.',
     inLanguage: 'en',
     publisher: {
       '@id': `${BASE_URL}/#organization`
