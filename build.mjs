@@ -295,7 +295,8 @@ function generateSitemap(apps, baseUrl, posts = []) {
     { loc: `${baseUrl}/refund-policy/`, priority: '0.3', changefreq: 'yearly', lastmod: TODAY },
     { loc: `${baseUrl}/hire-us/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
     { loc: `${baseUrl}/portfolio/`, priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
-    { loc: `${baseUrl}/get-a-quote/`, priority: '0.8', changefreq: 'monthly', lastmod: TODAY }
+    { loc: `${baseUrl}/get-a-quote/`, priority: '0.8', changefreq: 'monthly', lastmod: TODAY },
+    { loc: `${baseUrl}/contact-us/`, priority: '0.8', changefreq: 'monthly', lastmod: TODAY }
   ];
   for (const app of apps) {
     const appUrl = app.isTool && app.permalink ? `${baseUrl}${app.permalink}` : `${baseUrl}/apps/${app.slug}/`;
@@ -432,7 +433,7 @@ async function main() {
   }
 
   // SEO: Privacy / Terms / Cookies policy pages + Hire Us services page + Portfolio & Get a Quote (each becomes /<page>/index.html)
-  for (const page of ['privacy', 'terms', 'cookies', 'refund-policy', 'hire-us', 'portfolio', 'get-a-quote']) {
+  for (const page of ['privacy', 'terms', 'cookies', 'refund-policy', 'hire-us', 'portfolio', 'get-a-quote', 'contact-us']) {
     const src = path.join(ROOT, `${page}.html`);
     if (fs.existsSync(src)) {
       const pageDir = path.join(DIST, page);
